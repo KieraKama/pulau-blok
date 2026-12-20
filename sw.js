@@ -1,5 +1,5 @@
 // Pulau Blok offline helper: keeps a copy of the game so it opens without internet.
-const CACHE = 'pulau-blok-4d32d214';
+const CACHE = 'pulau-blok-10a90365';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -382,6 +382,18 @@ textarea{width:100%;min-height:84px;resize:vertical;font-size:14px;margin-bottom
 .aistatus{font-weight:800;margin:10px 0 0;min-height:1.4em}
 a.btn{color:var(--ink);text-decoration:none}
 a.btn.go,a.btn.blu,a.btn.grn,a.btn.red{color:#fff}
+/* read one answer aloud */
+.orow{display:flex;align-items:stretch;gap:8px}
+.orow .opt,.orow .ocard{flex:1;min-width:0;width:auto}
+.osay{flex:none;width:52px;min-height:52px;padding:0;display:grid;place-items:center;border:3px solid var(--ink);border-radius:14px;background:#d0ebff;color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.osay svg{width:24px;height:24px}
+.osay[aria-pressed=true]{background:#ffd43b}
+.osay:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.osay:focus-visible{outline:4px solid #ffd43b;outline-offset:2px}
+.qrow{display:flex;align-items:flex-start;gap:10px}
+.qrow .qt{flex:1;min-width:0}
+.qrow .osay{width:46px;min-height:46px;margin-top:6px}
+.aiold{flex-basis:100%;margin:6px 0 0;font-weight:700;color:var(--muted)}
 </style>
 <div id="app">
 <div class="top"><div class="logo">PULAU BLOK</div></div>
@@ -791,7 +803,7 @@ Object.assign(T.ms, {
   aiKeyT: "1. Dapatkan kunci percuma", aiKeySteps: ["Buka Google AI Studio dan log masuk dengan akaun Google anda.", "Tekan “Create API key”, kemudian salin kunci itu.", "Tampal kunci di bawah. Jangan kongsi kunci ini dengan sesiapa, termasuk dalam chat."],
   aiKeyLink: "Buka Google AI Studio", aiKeyL: "Kunci API Google", aiKeyPh: "Tampal kunci di sini", aiRemember: "Ingat kunci di peranti ini",
   aiVoiceT: "2. Pilih suara", aiMakeT: "3. Buat suara cerita", aiCount: "{lg}: {a} daripada {t} cerita sudah ada suara",
-  aiFirst: "Cuba cerita 1 dahulu", aiAll: "Buat suara cerita yang tinggal", aiAllDone: "Semua cerita {lg} sudah ada suara.",
+  aiFirst: "Cuba cerita 1 dahulu", aiFirstV: "Cuba suara {v} pada cerita 1", aiOldV: "{n} cerita masih guna suara lain ({v}).", aiSwitch: "Tukar semuanya ke suara {v}", aiAll: "Buat suara cerita yang tinggal", aiAllDone: "Semua cerita {lg} sudah ada suara.",
   aiStop: "Berhenti", aiStopping: "Berhenti selepas cerita ini…", aiNeedKey: "Tampal kunci API Google dahulu.",
   aiWorking: "Membuat suara cerita {x}: {t}…", aiWait: "Menunggu {s} saat sebelum cerita seterusnya (had Google: 3 cerita seminit)…",
   aiMade: "Siap! Cerita {x} sudah ada suara. Kalau suka, tekan “Buat suara cerita yang tinggal”.",
@@ -806,7 +818,7 @@ Object.assign(T.ms, {
   aiHereNote: "Di dalam Claude, sambungan ke Google disekat. Buat suara AI dalam versi aplikasi di telefon (pautan GitHub).",
   aiDel: "Padam suara AI {lg}", aiDelQ: "Padam semua suara AI untuk cerita {lg}? Rakaman suara anda sendiri tidak dipadam.",
   aiPlay1: "Dengar cerita 1", aiToday: "hari ini selepas {t}", aiTomorrow: "esok selepas {t}", aiLater: "esok", recAiDone: "Suara AI · {d}",
-  listenRec: "Dengar {n}", recByDef: "Ibu",
+  listenRec: "Dengar {n}", recByDef: "Ibu", sayThis: "Dengar: {x}",
   recExportedAny: "{n} rakaman disimpan dalam fail pulau-blok-suara.json.", recHostNo: "Aplikasi ini tidak boleh menyimpan fail. Buka permainan dalam pelayar atau di komputer untuk menyimpannya.",
   recCardT: "Suara anda", recCardSub: "Rakam suara anda membaca cerita. Bila {n} tekan “Dengar”, suara anda yang dimainkan, bukan suara komputer.",
   recCount: "Sudah dirakam: BM {a}/{t} · English {b}/{t}", recOpen: "Rakam cerita",
@@ -851,7 +863,7 @@ Object.assign(T.ms, {
   help: [
     {t: "Hai! Saya Comel.", b: "Di Pulau Blok, kamu baca cerita, kumpul blok, kemudian bina pulau kamu sendiri!"},
     {t: "Mula misi", b: "Tekan butang oren untuk mula misi. Setiap misi ada 5 tugas. Cuba tekan butang di bawah!"},
-    {t: "Baca dan jawab", b: "Baca cerita dahulu. Tekan “Dengar” kalau mahu dengar cerita. Kemudian tekan jawapan yang betul. Cuba!"},
+    {t: "Baca dan jawab", b: "Baca cerita dahulu. Tekan “Dengar” untuk dengar cerita, atau butang biru untuk dengar jawapan. Kemudian tekan jawapan yang betul. Cuba!"},
     {t: "Susun ayat", b: "Tekan perkataan ikut urutan untuk buat ayat. Kemudian tekan “Semak”. Cuba!"},
     {t: "Jam pasir", b: "Siapkan 5 tugas sebelum masa habis. Kalau menang, kamu dapat bintang dan blok. Kalau masa tamat, pilih satu kuasa dan cuba lagi!"},
     {t: "Bina pulau", b: "Tekan “Bina Pulau”. Pilih satu blok, kemudian tekan di langit untuk letak blok. Cuba!"},
@@ -871,7 +883,7 @@ Object.assign(T.en, {
   aiKeyT: "1. Get a free key", aiKeySteps: ["Open Google AI Studio and sign in with your Google account.", "Tap “Create API key”, then copy the key.", "Paste the key below. Don't share this key with anyone, including in a chat."],
   aiKeyLink: "Open Google AI Studio", aiKeyL: "Google API key", aiKeyPh: "Paste the key here", aiRemember: "Remember the key on this device",
   aiVoiceT: "2. Choose a voice", aiMakeT: "3. Make the story voices", aiCount: "{lg}: {a} of {t} stories have a voice",
-  aiFirst: "Try story 1 first", aiAll: "Make voices for the remaining stories", aiAllDone: "All {lg} stories have a voice.",
+  aiFirst: "Try story 1 first", aiFirstV: "Try {v} on story 1", aiOldV: "{n} stories still use another voice ({v}).", aiSwitch: "Switch them all to {v}", aiAll: "Make voices for the remaining stories", aiAllDone: "All {lg} stories have a voice.",
   aiStop: "Stop", aiStopping: "Stopping after this story…", aiNeedKey: "Paste your Google API key first.",
   aiWorking: "Making the voice for story {x}: {t}…", aiWait: "Waiting {s} seconds before the next story (Google's limit: 3 stories a minute)…",
   aiMade: "Done! Story {x} now has a voice. If you like it, tap “Make voices for the remaining stories”.",
@@ -886,7 +898,7 @@ Object.assign(T.en, {
   aiHereNote: "Inside Claude, connections to Google are blocked. Make AI voices in the app version on the phone (the GitHub link).",
   aiDel: "Delete {lg} AI voices", aiDelQ: "Delete all AI voices for the {lg} stories? Your own recordings are not deleted.",
   aiPlay1: "Play story 1", aiToday: "today after {t}", aiTomorrow: "tomorrow after {t}", aiLater: "tomorrow", recAiDone: "AI voice · {d}",
-  listenRec: "Listen to {n}", recByDef: "Mum",
+  listenRec: "Listen to {n}", recByDef: "Mum", sayThis: "Listen: {x}",
   recExportedAny: "{n} recordings saved as pulau-blok-suara.json.", recHostNo: "This app can't save files. Open the game in a browser or on a computer to save it.",
   recCardT: "Your voice", recCardSub: "Record yourself reading the stories. When {n} taps “Listen”, your voice plays instead of the computer voice.",
   recCount: "Recorded so far: BM {a}/{t} · English {b}/{t}", recOpen: "Record stories",
@@ -931,7 +943,7 @@ Object.assign(T.en, {
   help: [
     {t: "Hi! I'm Comel.", b: "On Block Island, you read stories, collect blocks, then build your very own island!"},
     {t: "Start a mission", b: "Tap the orange button to start a mission. Every mission has 5 tasks. Try tapping the button below!"},
-    {t: "Read and answer", b: "Read the story first. Tap “Listen” to hear it read aloud. Then tap the right answer. Try it!"},
+    {t: "Read and answer", b: "Read the story first. Tap “Listen” to hear the story, or a blue speaker button to hear an answer. Then tap the right answer. Try it!"},
     {t: "Build a sentence", b: "Tap the words in order to make a sentence. Then tap “Check”. Try it!"},
     {t: "The timer", b: "Finish the 5 tasks before time runs out. If you win, you get stars and blocks. If time runs out, pick a power-up and try again!"},
     {t: "Build your island", b: "Tap “Build Island”. Pick a block, then tap the sky to place it. Try it!"},
@@ -1065,27 +1077,28 @@ function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 60); } 
 const TTS = {ok: typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined', on: false};
 function ttsBtn() { return S.set.tts && TTS.ok ? `<button class="btn sm" id="say" data-say="listen">${ICON.spk}<span>${esc(t('listen'))}</span></button>` : ''; }
 function stopSay() {
+  TTS.gen = (TTS.gen || 0) + 1;
   try { if (TTS.ok) window.speechSynthesis.cancel(); } catch (e) {}
   TTS.on = false;
   try { if (REC.audio) REC.audio.pause(); } catch (e) {}
   REC.playing = null;
   document.querySelectorAll('.sn.rd').forEach(x => x.classList.remove('rd'));
   document.querySelectorAll('[data-say],[data-label]').forEach(b => { const sp = b.querySelector('span'); if (sp) sp.textContent = b.dataset.label || t(b.dataset.say); });
-  document.querySelectorAll('#hsay,.rp').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  document.querySelectorAll('#hsay,.rp,.osay').forEach(b => b.setAttribute('aria-pressed', 'false'));
 }
 function speak(list, pre, bid, lg) {
   pre = pre || 'sn'; bid = bid || 'say'; lg = lg || L();
   try {
-    const ss = window.speechSynthesis; ss.cancel();
-    const v = pickVoice(lg);
+    const ss = window.speechSynthesis; stopSay();
+    const gen = ++TTS.gen, v = pickVoice(lg);
     TTS.on = true;
     const b = $(bid), sp = b && b.querySelector('span'); if (sp) sp.textContent = t('stop'); if (b && !sp) b.setAttribute('aria-pressed', 'true');
     list.forEach((txt, i) => {
       const u = new SpeechSynthesisUtterance(txt);
       u.lang = v && v.lang ? v.lang : (lg === 'ms' ? 'ms-MY' : 'en-GB'); if (v) u.voice = v;
       u.rate = S.set.rate || 0.9; u.pitch = 1;
-      u.onstart = () => { document.querySelectorAll('.sn.rd').forEach(x => x.classList.remove('rd')); const el = $(pre + i); if (el) el.classList.add('rd'); };
-      u.onend = u.onerror = () => { if (i === list.length - 1) stopSay(); };
+      u.onstart = () => { if (gen !== TTS.gen) return; document.querySelectorAll('.sn.rd').forEach(x => x.classList.remove('rd')); const el = $(pre + i); if (el) el.classList.add('rd'); };
+      u.onend = u.onerror = () => { if (gen === TTS.gen && i === list.length - 1) stopSay(); };
       ss.speak(u);
     });
   } catch (e) { stopSay(); }
@@ -1282,13 +1295,14 @@ function renderQ(qi) {
   G.sub = {q, fb: null};
   $('stage').innerHTML = storyHTML(st) + `
   <div class="card"><span class="qk">${esc(T[L()].qk[q.k])}</span>
-    <div class="qt">${esc(q[L()])}</div>
-    <div class="opts">${order.map(oi => `<button class="opt" data-o="${oi}">${esc(q.o[L()][oi])}</button>`).join('')}</div>
+    <div class="qrow"><div class="qt">${esc(q[L()])}</div>${sayBtn('qsay', q[L()])}</div>
+    <div class="opts">${order.map((oi, k) => optRow(`<button class="opt" data-o="${oi}">${esc(q.o[L()][oi])}</button>`, 'os' + k, q.o[L()][oi])).join('')}</div>
     <div class="fb" id="fb" aria-live="polite"></div>
   </div>`;
   bindSay(st.s[L()], recKey(L(), G.m.i % NM));
   if (G.power === 'lamp') hlEvidence(q.e, false);
   document.querySelectorAll('.opt').forEach(b => { b.onclick = () => answerQ(b, +b.dataset.o); });
+  bindOSay();
 }
 function lockOpts() { document.querySelectorAll('.opt').forEach(b => { b.disabled = true; }); }
 function answerQ(btn, oi) {
@@ -1372,7 +1386,7 @@ function drawOrder() {
   $('stage').innerHTML = `<div class="card"><span class="qk">${esc(t('orderTitle'))}</span>
     <div class="qt">${esc(s.d.t[L()])}</div>
     <p class="ph" style="margin:0 0 12px">${esc(t('orderHelp'))}</p>
-    <div class="olist">${s.order.map(idx => { const p = s.picked.indexOf(idx), lk = p >= 0 && p < s.lock; return `<button class="ocard${p >= 0 ? (lk ? ' lock' : ' on') : ''}" data-x="${idx}"${s.done || lk ? ' disabled' : ''}><span class="n">${p >= 0 ? p + 1 : ''}</span><span>${esc(s.items[idx])}</span></button>`; }).join('')}</div>
+    <div class="olist">${s.order.map(idx => { const p = s.picked.indexOf(idx), lk = p >= 0 && p < s.lock; return optRow(`<button class="ocard${p >= 0 ? (lk ? ' lock' : ' on') : ''}" data-x="${idx}"${s.done || lk ? ' disabled' : ''}><span class="n">${p >= 0 ? p + 1 : ''}</span><span>${esc(s.items[idx])}</span></button>`, 'os' + idx, s.items[idx]); }).join('')}</div>
     ${s.done ? '' : `<button class="btn grn" id="chk"${s.picked.length === s.items.length ? '' : ' disabled'}>${ICON.chk}<span>${esc(t('check'))}</span></button>`}
     <div class="fb${s.fb ? (s.fb.k === 'ok' ? ' good' : ' bad') : ''}" id="fb" aria-live="polite">${fbHTML()}</div></div>`;
   document.querySelectorAll('.ocard').forEach(b => { b.onclick = () => {
@@ -1382,6 +1396,7 @@ function drawOrder() {
     snd('tap'); drawOrder();
   }; });
   const c = $('chk'); if (c) c.onclick = checkOrder;
+  bindOSay();
   const nx = $('nx'); if (nx) nx.onclick = advance;
 }
 function checkOrder() {
@@ -1416,10 +1431,12 @@ function drawMean() {
   const s = G.sub, m = s.m;
   $('stage').innerHTML = `<div class="card"><span class="qk">${esc(t('meanTitle'))}</span>
     <p class="msent">${meanHTML(m, s.clue)}</p>
-    <div class="qt">${esc(fmt(t('meanQ'), {w: m.w}))}</div>
-    <div class="opts">${s.order.map(oi => { const cl = s.wrong.indexOf(oi) >= 0 ? ' no' : (s.done && oi === 0 ? ' ok' : ''); return `<button class="opt${cl}" data-o="${oi}"${s.done || cl ? ' disabled' : ''}>${esc(m.o[oi])}</button>`; }).join('')}</div>
+    <div class="qrow"><div class="qt">${esc(fmt(t('meanQ'), {w: m.w}))}</div>${sayBtn('qsay', fmt(t('meanQ'), {w: m.w}))}</div>
+    <div class="opts">${s.order.map((oi, k) => { const cl = s.wrong.indexOf(oi) >= 0 ? ' no' : (s.done && oi === 0 ? ' ok' : ''); return optRow(`<button class="opt${cl}" data-o="${oi}"${s.done || cl ? ' disabled' : ''}>${esc(m.o[oi])}</button>`, 'os' + k, m.o[oi]); }).join('')}</div>
     <div class="fb${s.fb ? (s.fb.k === 'ok' ? ' good' : ' bad') : ''}" id="fb" aria-live="polite">${fbHTML()}</div></div>`;
   document.querySelectorAll('.opt').forEach(b => { b.onclick = () => answerMean(+b.dataset.o); });
+  const qs = $('qsay'), ms = document.querySelector('#stage .msent'); if (qs && ms) qs.dataset.text = ms.textContent.trim() + ' ' + qs.dataset.text;
+  bindOSay();
   const nx = $('nx'); if (nx) nx.onclick = advance;
 }
 function answerMean(oi) {
@@ -1996,6 +2013,17 @@ function focusStatsHTML() {
   return `<section class="card"><h2>${esc(t('pFocus'))}</h2>${rows}<p class="muted" style="margin-top:10px">${esc(t('pFocusNote'))}</p></section>`;
 }
 
+// ================= READ ONE QUESTION OR ANSWER ALOUD (device voice) =================
+TTS.gen = TTS.gen || 0;
+const canSay = () => !!(S.set.tts && TTS.ok);
+const sayBtn = (id, text) => canSay() ? `<button class="osay" id="${id}" type="button" data-text="${esc(text)}" aria-label="${esc(fmt(t('sayThis'), {x: text}))}" aria-pressed="false">${ICON.spk}</button>` : '';
+const optRow = (btn, id, text) => canSay() ? `<div class="orow">${sayBtn(id, text)}${btn}</div>` : btn;
+function bindOSay() {
+  document.querySelectorAll('.osay').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); if (TTS.on && b.getAttribute('aria-pressed') === 'true') { stopSay(); return; } speak([b.dataset.text], 'hz', b.id); };
+  });
+}
+
 // ================= HOW TO PLAY (Comel's guide) =================
 const HELP_N = 7;
 const HI = {
@@ -2057,13 +2085,14 @@ const HDEMO = [
       return `<div class="hmock"><div class="sh"><h3>${esc(D.t)}</h3>${S.set.tts && TTS.ok ? `<button class="btn sm" id="dsay" data-say="listen">${ICON.spk}<span>${esc(t('listen'))}</span></button>` : ''}</div>
       <p class="psg">${D.s.map((x, k) => `<span class="sn" id="hq${k}">${esc(x)}</span>`).join(' ')}</p>
       <span class="qk">${esc(D.k)}</span><div class="qt">${esc(D.q)}</div>
-      <div class="opts">${H.d.order.map(oi => `<button class="opt" data-o="${oi}">${esc(D.o[oi])}</button>`).join('')}</div>
+      <div class="opts">${H.d.order.map((oi, k) => optRow(`<button class="opt" data-o="${oi}">${esc(D.o[oi])}</button>`, 'hos' + k, D.o[oi])).join('')}</div>
       <div class="fb" id="dfb" aria-live="polite"></div></div>`;
     },
     pre: () => { let o; do { o = shuffle([0, 1, 2]); } while (o[0] === 0); H.d.order = o; },
     bind: () => {
       const D = t('hDemo'), sb = $('dsay');
       if (sb) sb.onclick = () => { if (TTS.on) stopSay(); else speak(D.s, 'hq', 'dsay'); };
+      bindOSay();
       document.querySelectorAll('.hmock .opt').forEach(b => {
         b.onclick = () => {
           if (b.disabled) return;
@@ -2244,7 +2273,7 @@ if (TTS.ok) {
 // ================= YOUR OWN VOICE (a parent records each story) =================
 ICON.mic = sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>');
 ICON.heart = sv('<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0112 7.3a4.2 4.2 0 017.5 2.5C19.5 15.4 12 20 12 20z"/>');
-const REC = {db: null, have: new Set(), src: {}, loaded: false, audio: null, url: {}, playing: null, mr: null, stream: null, chunks: [], t0: 0, t1: 0, tick: null, raf: 0, ac: null, cur: null, discard: false, lg: 'ms'};
+const REC = {db: null, have: new Set(), src: {}, vo: {}, loaded: false, audio: null, url: {}, playing: null, mr: null, stream: null, chunks: [], t0: 0, t1: 0, tick: null, raf: 0, ac: null, cur: null, discard: false, lg: 'ms'};
 const recKey = (lg, i) => lg + ':' + i;
 const recBy = () => String((S && S.recBy) || '').trim() || t('recByDef');
 const fmtDur = s => { const n = Math.max(1, Math.round(+s || 0)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
@@ -2274,8 +2303,8 @@ const recPut = (k, v) => recTx('readwrite', st => st.put(v, k));
 const recDel = k => recTx('readwrite', st => st.delete(k));
 function recAll() {
   return Promise.all([recTx('readonly', st => st.getAllKeys()), recTx('readonly', st => st.getAll())]).then(([ks, vs]) => {
-    const m = {}, src = {}; ks.forEach((k, j) => { m[k] = vs[j]; src[k] = (vs[j] && vs[j].src) || 'mic'; });
-    REC.have = new Set(ks); REC.src = src; REC.loaded = true; return m;
+    const m = {}, src = {}, vo = {}; ks.forEach((k, j) => { m[k] = vs[j]; src[k] = (vs[j] && vs[j].src) || 'mic'; vo[k] = (vs[j] && vs[j].v) || ''; });
+    REC.have = new Set(ks); REC.src = src; REC.vo = vo; REC.loaded = true; return m;
   });
 }
 function recForget(k) { if (REC.url[k]) { try { URL.revokeObjectURL(REC.url[k]); } catch (e) {} delete REC.url[k]; } }
@@ -2619,7 +2648,7 @@ async function aiMake(lg, i) {
       a.mv = model + '|' + variant; save();
       const k = recKey(lg, i), blob = new Blob([res.wav], {type: 'audio/wav'});
       await recPut(k, {b: blob, t: 'audio/wav', d: res.dur, at: Date.now(), src: 'ai', v: voice});
-      REC.have.add(k); REC.src[k] = 'ai'; recForget(k);
+      REC.have.add(k); REC.src[k] = 'ai'; REC.vo[k] = voice; recForget(k);
       return res;
     } catch (e) {
       last = e;
@@ -2660,11 +2689,13 @@ function bindAiCard() {
 // ---- AI voice screen
 const aiDone = lg => STORIES.filter((s, i) => REC.have.has(recKey(lg, i))).length;
 const aiTodo = lg => STORIES.map((s, i) => i).filter(i => !REC.have.has(recKey(lg, i)));
-async function renderAI(lg) {
+const aiOld = lg => STORIES.map((s, i) => i).filter(i => { const k = recKey(lg, i); return REC.src[k] === 'ai' && REC.vo[k] !== aiSet().voice; });
+async function renderAI(lg, keep) {
   stopTimer(); stopSay(); stopFocus(); G = null; closeModal(); recStopAll();
   lg = AI.lg = lg === 'en' ? 'en' : 'ms';
   try { await recAll(); } catch (e) {}
-  const a = aiSet(), lgName = lg === 'en' ? 'English' : 'BM', done = aiDone(lg), first = !REC.have.has(recKey(lg, 0));
+  const a = aiSet(), lgName = lg === 'en' ? 'English' : 'BM', done = aiDone(lg), k0 = recKey(lg, 0), first = !REC.have.has(k0) || (REC.src[k0] === 'ai' && REC.vo[k0] !== a.voice), old = aiOld(lg);
+  const oldNames = [...new Set(old.map(i => REC.vo[recKey(lg, i)] || '?'))].join(', ');
   const aiCount = STORIES.filter((s, i) => REC.src[recKey(lg, i)] === 'ai').length;
   app.innerHTML = `
   <div class="mbar"><button class="ib" id="bk" aria-label="${esc(t('back'))}">${ICON.back}</button><div class="mtitle">${esc(t('aiT'))}</div><span class="pill">${done}/${NM}</span></div>
@@ -2681,7 +2712,9 @@ async function renderAI(lg) {
       <div class="recl"><span>${esc(t('recLang'))}</span><div class="seg" role="group" aria-label="${esc(t('recLang'))}"><button id="al_ms" aria-pressed="${lg === 'ms'}">BM</button><button id="al_en" aria-pressed="${lg === 'en'}">EN</button></div></div>
       <p class="reccount" id="aiprog">${esc(fmt(t('aiCount'), {lg: lgName, a: done, t: NM}))}</p>
       <div class="aibtns">
-        ${done >= NM ? `<p class="okline">${ICON.chk}<span>${esc(fmt(t('aiAllDone'), {lg: lgName}))}</span></p>` : `${first ? `<button class="btn go" id="aifirst">${ICON.spark}<span>${esc(t('aiFirst'))}</span></button>` : ''}<button class="btn ${first ? '' : 'go'}" id="aiall">${ICON.spark}<span>${esc(t('aiAll'))}</span></button>`}
+        ${first ? `<button class="btn go" id="aifirst">${ICON.spark}<span>${esc(REC.have.has(k0) ? fmt(t('aiFirstV'), {v: a.voice}) : t('aiFirst'))}</span></button>` : ''}
+        ${done >= NM ? `<p class="okline">${ICON.chk}<span>${esc(fmt(t('aiAllDone'), {lg: lgName}))}</span></p>` : `<button class="btn ${first ? '' : 'go'}" id="aiall">${ICON.spark}<span>${esc(t('aiAll'))}</span></button>`}
+        ${old.length ? `<p class="aiold">${esc(fmt(t('aiOldV'), {n: old.length, v: oldNames}))}</p><button class="btn blu" id="aiswitch">${ICON.spark}<span>${esc(fmt(t('aiSwitch'), {v: a.voice}))}</span></button>` : ''}
         ${REC.have.has(recKey(lg, 0)) ? `<button class="btn sm" id="aiplay1" data-say="aiPlay1">${ICON.play}<span>${esc(t('aiPlay1'))}</span></button>` : ''}
         <button class="btn red sm" id="aistop" hidden>${esc(t('aiStop'))}</button>
       </div>
@@ -2693,11 +2726,12 @@ async function renderAI(lg) {
   const keyIn = $('aikey'), rem = $('airem');
   const keepKey = () => { AI.key = keyIn.value.trim(); a.noRemember = !rem.checked; save(); try { if (rem.checked && AI.key) localStorage.setItem(AI_KEY_STORE, AI.key); else localStorage.removeItem(AI_KEY_STORE); } catch (e) {} };
   keyIn.addEventListener('input', keepKey); rem.addEventListener('change', keepKey);
-  document.querySelectorAll('input[name="aiv"]').forEach(r => { r.onchange = () => { a.voice = r.value; save(); }; });
+  document.querySelectorAll('input[name="aiv"]').forEach(r => { r.onchange = () => { a.voice = r.value; save(); if (!AI.busy) renderAI(lg, true).then(() => { const v = document.querySelector('input[name="aiv"]:checked'); if (v) v.focus(); }); }; });
   $('al_ms').onclick = () => { if (!AI.busy) { AI.log = ''; renderAI('ms'); } };
   $('al_en').onclick = () => { if (!AI.busy) { AI.log = ''; renderAI('en'); } };
-  const f = $('aifirst'); if (f) f.onclick = () => aiRun(lg, true);
-  const al = $('aiall'); if (al) al.onclick = () => aiRun(lg, false);
+  const f = $('aifirst'); if (f) f.onclick = () => aiRun(lg, 'first');
+  const al = $('aiall'); if (al) al.onclick = () => aiRun(lg, 'rest');
+  const sw = $('aiswitch'); if (sw) sw.onclick = () => aiRun(lg, 'switch');
   const p1 = $('aiplay1'); if (p1) p1.onclick = e => { if (REC.playing === recKey(lg, 0)) { stopSay(); return; } playRec(recKey(lg, 0), e.currentTarget); };
   $('aistop').onclick = () => { AI.stop = true; aiStatus(t('aiStopping')); };
   const del = $('aidel');
@@ -2705,18 +2739,19 @@ async function renderAI(lg) {
     for (let i = 0; i < NM; i++) { const k = recKey(lg, i); if (REC.src[k] === 'ai') { try { await recDel(k); } catch (e) {} REC.have.delete(k); delete REC.src[k]; recForget(k); } }
     AI.log = ''; renderAI(lg);
   });
-  window.scrollTo(0, 0);
+  if (!keep) window.scrollTo(0, 0);
 }
 function aiStatus(s) { AI.log = s; const el = $('aist'); if (el) el.textContent = s; }
 function aiBusyUI(on) {
-  ['aifirst', 'aiall', 'al_ms', 'al_en', 'aidel'].forEach(id => { const e = $(id); if (e) e.disabled = on; });
+  ['aifirst', 'aiall', 'aiswitch', 'al_ms', 'al_en', 'aidel'].forEach(id => { const e = $(id); if (e) e.disabled = on; });
   const s = $('aistop'); if (s) s.hidden = !on;
 }
-async function aiRun(lg, onlyFirst) {
+async function aiRun(lg, mode) {
+  const onlyFirst = mode === 'first';
   if (AI.busy) return;
   if (!AI.key.trim()) { aiStatus(t('aiNeedKey')); const k = $('aikey'); if (k) k.focus(); return; }
   stopSay(); AI.busy = true; AI.stop = false; aiBusyUI(true);
-  const todo = onlyFirst ? [0] : aiTodo(lg);
+  const todo = onlyFirst ? (REC.src[recKey(lg, 0)] === 'mic' ? [] : [0]) : mode === 'switch' ? aiOld(lg) : aiTodo(lg);
   let made = 0, endMsg = '';
   for (let n = 0; n < todo.length; n++) {
     if (AI.stop) { endMsg = fmt(t('aiStopped'), {n: made}); break; }
